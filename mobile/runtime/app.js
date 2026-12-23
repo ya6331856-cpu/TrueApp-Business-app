@@ -154,7 +154,7 @@
     if(!requireUser())return;categories=await get("categories",{select:"id,name",is_active:"eq.true"});
     modal("Create your business profile","Use real details. New listings are reviewed before publishing.",[{name:"name",label:"Business name",required:true},{name:"category_id",label:"Category",type:"select",options:categories.map(c=>({value:c.id,label:c.name}))},{name:"tagline",label:"Short description"},{name:"city",label:"City"},{name:"state",label:"State"},{name:"description",label:"About your business",type:"textarea"}],async values=>{
       const slug=values.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Math.random().toString(36).slice(2,7);
-      await insert("businesses",{owner_id:user.id,name:values.name,slug,category_id:values.category_id,tagline:values.tagline||null,city:values.city||null,state:values.state||null,description:values.description||null,listing_status:"pending"});
+      await insert("businesses",{owner_id:user.id,name:values.name,slug,category_id:values.category_id,tagline:values.tagline||null,city:values.city||null,state:values.state||null,description:values.description||null});
       toast("Business saved. Listing pending review.");if(page==="Profile.dc.html")await loadProfile();
     });
   }
