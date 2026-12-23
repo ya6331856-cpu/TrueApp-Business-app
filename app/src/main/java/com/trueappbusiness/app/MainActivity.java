@@ -3,7 +3,6 @@ package com.trueappbusiness.app;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -12,18 +11,27 @@ import android.webkit.WebViewClient;
 import android.content.Intent;
 import android.net.Uri;
 
+import androidx.webkit.WebViewAssetLoader;
+
 public final class MainActivity extends Activity {
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         getWindow().setStatusBarColor(Color.rgb(20, 20, 20));
         getWindow().setNavigationBarColor(Color.rgb(20, 20, 20));
         getWindow().getDecorView().setSystemUiVisibility(0);
 
+        assetLoader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(250, 248, 245));
+
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -33,7 +41,7 @@ public final class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(false);
-        settings.setAllowFileAccess(true);
+        settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
@@ -42,21 +50,31 @@ public final class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(
+                    WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                if ("appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) {
+                    return false;
+                }
                 String scheme = uri.getScheme();
-                if ("https".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme)) {
+                if ("https".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme)
+                        || "tel".equalsIgnoreCase(scheme)) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     } catch (Exception ignored) { }
                     return true;
                 }
-                return false;
+                return true;
             }
         });
 
         setContentView(webView);
-        webView.loadUrl("file:///android_asset/www/Main.dc.html");
+        webView.loadUrl("https://appassets.androidplatform.net/assets/www/Main.dc.html");
     }
 
     @Override
