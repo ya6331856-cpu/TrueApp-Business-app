@@ -1,6 +1,22 @@
 # TrueApp Business
 
-Business discovery, customer-to-business messaging, groups, catalog, quotes, and order management.
+TrueApp Business is a mobile-first business discovery and communication app. The Android shell packages the original six design-preview screens without editing their source HTML:
+
+- Chats — `Main.dc.html`
+- Discover — `Discover.dc.html`
+- Groups — `Groups.dc.html`
+- Orders — `Orders.dc.html`
+- Business profile — `Profile.dc.html`
+- Business chat — `Chat.dc.html`
+
+## Android app
+
+- Native Android host: `app/src/main/java/com/trueappbusiness/app/MainActivity.java`
+- Build-time screen packager: `scripts/prepare_android_web.py`
+- Runtime/data integration: `mobile/runtime/app.js`
+- Android project: Gradle / Android Gradle Plugin; build runs in GitHub Actions.
+- Packaged pages are served with AndroidX WebViewAssetLoader at `https://appassets.androidplatform.net/assets/www/` to retain a secure HTTPS-style origin for Supabase network calls.
+- The original `*.dc.html` screen files are not rewritten. Responsive overrides and the runtime script are added only to generated APK copies.
 
 ## Supabase backend
 
@@ -8,27 +24,28 @@ Business discovery, customer-to-business messaging, groups, catalog, quotes, and
 - Project ref: `hvyvmyzrbhlbnhvpnpgp`
 - Region: Mumbai (`ap-south-1`)
 - API URL: `https://hvyvmyzrbhlbnhvpnpgp.supabase.co`
-- Schema: 15 public tables; RLS enabled on every table.
-- Security: least-privilege client grants; no service-role key is used in client code.
-- Realtime: `messages`, `group_messages`, and `orders` added to the `supabase_realtime` publication.
-- Storage: `business-assets` bucket; public image reads, uploads restricted to a user's own folder.
-- Seed data: 8 generic categories only. No demo customers, businesses, messages, or orders were inserted.
-- Latest Supabase security/performance/health checks: no warning-level findings.
+- 15 public tables; RLS enabled on every table.
+- 44 RLS policies at the last verification.
+- 8 generic starter categories.
+- Realtime publication: `messages`, `group_messages`, `orders`.
+- Storage bucket: `business-assets`; public image reads, uploads restricted to the signed-in user's own UID folder.
+- New business registrations default to `pending`; an owner cannot set their own listing to published from the client.
+- Current Supabase security, performance, and health advisors: no warning-level findings.
 
-See [SUPABASE_SCHEMA.md](./SUPABASE_SCHEMA.md).
+See [SUPABASE_SCHEMA.md](./SUPABASE_SCHEMA.md) for the tables, RLS model, and migrations.
 
-## Preview source versus an installable app
+## App behaviour
 
-The current repository contains six design-preview HTML artboards. They are not a React Native, Expo, Flutter, or Android Gradle application. The repository currently has no `package.json`, `app.json`, `eas.json`, Android Gradle wrapper, native Android module, or Supabase client integration.
+The client uses the Supabase Auth and REST APIs directly with the publishable key. User sign-up/sign-in, directory/category loading, business listing creation, catalog items, conversations/messages, groups, and order reading are connected to live tables.
 
-The HTML artboards also depend on the preview runtime files (React, ReactDOM, and the design-preview support runtime); those files are not currently in the GitHub repository. The ZIP export in the conversation includes them, but that export is still a design preview, not a production mobile app source tree.
+A listing remains hidden from public Discover until it is reviewed and changed to `published`. This project intentionally contains no sample customers, businesses, chats, or orders. Only the generic category rows are seeded.
 
-The visual markup of the six existing design screens must be preserved. Add native packaging and data/auth integration around them; do not redesign those screens.
+## Build and releases
 
-## Android release status
+GitHub Actions workflow: [TrueApp Business Android APK](https://github.com/ya6331856-cpu/TrueApp-Business-app/actions/workflows/android-apk.yml).
 
-**No APK has been built or released yet.** A build/release should only be marked complete after a successful Android build and artifact verification. Do not use static sample preview cards or chat messages as real customer data.
+The workflow creates an installable Android **debug/sideload APK**, stores an Actions artifact, and attaches it to a GitHub Release. This is not yet a Play Store production-signed build. Production signing, store submission, and device QA remain separate release tasks.
 
-## Local environment
+## Client configuration and secrets
 
-Copy `.env.example` to `.env`. The Supabase publishable key is intended for client-side use with RLS enabled. Never place a Supabase secret/service-role key in this repository, an APK, or any `EXPO_PUBLIC_*` variable.
+The public Supabase URL and publishable key are in `.env.example` for future tooling compatibility. Never add a Supabase secret/service-role key to this repository, the APK, or any `EXPO_PUBLIC_*` / client-side variable.
