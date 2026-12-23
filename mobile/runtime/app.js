@@ -8,7 +8,7 @@
   const root = document.body.querySelector(":scope > div");
   let session = null, user = null, conversationId = new URLSearchParams(location.search).get("conversation");
   let businessId = new URLSearchParams(location.search).get("business"), filter = "All", searchTerm = "";
-  let directoryLoaded = false, ownProfile = null, activeConversation = null, chatBusy = false, conversationCache = new Map();
+  let directoryLoaded = false, ownProfile = null, activeBusiness = null, activeConversation = null, chatBusy = false, conversationCache = new Map();
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const initial = value => String(value || "TB").trim().split(/\s+/).slice(0,2).map(x => x[0] || "").join("").toUpperCase();
   const divs = node => Array.from((node || root)?.children || []).filter(x => x.tagName === "DIV");
@@ -408,7 +408,7 @@
           if(node===area||node.tagName!=="DIV")return;
           if(node.textContent.includes("Request a site visit")||node.querySelector("button[aria-label='Attach file, catalog item or order']"))node.remove();
         });
-        const composer=Array.from(root.querySelectorAll("div")).find(node=>node.querySelector("input[placeholder='Message']"));
+        const messageInput=root.querySelector("input[placeholder='Message']");const composer=messageInput?.closest("label")?.parentElement||messageInput?.parentElement?.parentElement;
         if(composer){
           composer.querySelectorAll("button[aria-label='Attach file, catalog item or order'],button[aria-label='Camera'],button[aria-label='Record voice note']").forEach(button=>button.remove());
           if(!composer.querySelector("[data-send-message]")){
@@ -620,7 +620,7 @@
   async function loadProfile(){
     const area=scroll();if(!area)return;
     const rows=businessId?await get("businesses",{select:"*",id:"eq."+businessId,limit:1}):user?await get("businesses",{select:"*",owner_id:"eq."+user.id,limit:1}):[];
-    const business=rows[0];
+    const business=rows[0];activeBusiness=business||null;
     if(!business){area.replaceChildren(empty("No business profile found for this account.",user?"Create business profile":"Sign in",user?"create-business":"signin"));return;}
     Array.from(area.querySelectorAll("*")).filter(x=>!x.children.length).forEach(node=>{
       if(node.textContent.trim()==="SSRAY Global Private Limited")node.textContent=business.name;
@@ -683,12 +683,11 @@
       const chatOptions=event.target.closest("[data-chat-options]");
       if(chatOptions){openChatActions(conversationCache.get(chatOptions.dataset.chatOptions)).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-chat-header-options]")){openChatActions(activeConversation).catch(error=>toast(error.message));return;}
-      if(event.target.closest("[data-business-photo]")){const item=(await get("businesses",{select:"*",id:"eq."+businessId,limit:1}))[0];if(item)changeBusinessLogo(item).catch(error=>toast(error.message));return;}
-      if(event.target.closest("[data-business-edit]")){const item=(await get("businesses",{select:"*",id:"eq."+businessId,limit:1}))[0];if(item)editBusiness(item).catch(error=>toast(error.message));return;}
-      if(event.target.closest("[data-rate-business]")){const item=(await get("businesses",{select:"*",id:"eq."+businessId,limit:1}))[0];if(item)rateBusiness(item).catch(error=>toast(error.message));return;}
+      if(event.target.closest("[data-business-photo]")){if(activeBusiness)changeBusinessLogo(activeBusiness).catch(error=>toast(error.message));return;}
+      if(event.target.closest("[data-business-edit]")){if(activeBusiness)editBusiness(activeBusiness).catch(error=>toast(error.message));return;}
+      if(event.target.closest("[data-rate-business]")){if(activeBusiness)rateBusiness(activeBusiness).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-business-block]")){
-        const item=(await get("businesses",{select:"id,owner_id",id:"eq."+businessId,limit:1}))[0];
-        if(item?.owner_id){await setBlocked(item.owner_id,true);toast("Business blocked.");history.back();}return;
+        if(activeBusiness?.owner_id){await setBlocked(activeBusiness.owner_id,true);toast("Business blocked.");history.back();}return;
       }
       const button=event.target.closest("button");if(!button)return;const label=button.textContent.trim();
       if(label==="New group")createGroup().catch(error=>toast(error.message));
