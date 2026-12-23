@@ -6,6 +6,8 @@ on:
     paths:
       - "*.dc.html"
       - "app/**"
+      - "mobile/**"
+      - "scripts/**"
       - "scripts/prepare_android_web.py"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:

@@ -10,6 +10,11 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app" / "src" / "main" / "assets" / "www"
+OUT.mkdir(parents=True, exist_ok=True)
+RUNTIME = ROOT / "mobile" / "runtime" / "app.js"
+if not RUNTIME.exists():
+    raise SystemExit("Missing mobile/runtime/app.js")
+(OUT / "app.js").write_text(RUNTIME.read_text(encoding="utf-8"), encoding="utf-8")
 SCREENS = (
     "Main.dc.html",
     "Discover.dc.html",
