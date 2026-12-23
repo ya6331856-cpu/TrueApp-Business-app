@@ -49,3 +49,8 @@ The workflow creates an installable Android **debug/sideload APK**, stores an Ac
 ## Client configuration and secrets
 
 The public Supabase URL and publishable key are in `.env.example` for future tooling compatibility. Never add a Supabase secret/service-role key to this repository, the APK, or any `EXPO_PUBLIC_*` / client-side variable.
+
+
+## Google account connection
+
+The sign-in screen includes **Continue with Google** and uses the Android deep-link callback `trueappbusiness://auth/callback`. Google OAuth is enabled only after the one-time Google Cloud and Supabase provider setup in [GOOGLE_SIGN_IN_SETUP.md](./GOOGLE_SIGN_IN_SETUP.md). No email OTP is used for the Google button, and no Gmail inbox scope is requested.

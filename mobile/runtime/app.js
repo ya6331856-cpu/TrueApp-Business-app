@@ -60,15 +60,29 @@
   }
   function modal(title, description, fields, submit) {
     addStyles(); document.getElementById("ta-overlay")?.remove();
+    const isAuthModal = title === "Welcome back" || title === "Create your account";
+    const brand = isAuthModal
+      ? "<div style='display:flex;align-items:center;gap:12px;margin-bottom:18px'><svg width='54' height='54' viewBox='0 0 108 108' role='img' aria-label='TrueApp Business logo'><rect width='108' height='108' rx='26' fill='#141414'/><path d='M20 23H89L81 40H59L52 84H37L44 40H13Z' fill='#FFFFFF'/><path d='M17 72C31 52 52 46 78 31L72 22L94 15L87 40L82 34C58 50 35 62 21 84C15 84 13 78 17 72Z' fill='#F26B1D'/></svg><span style='font-size:22px;font-weight:800;letter-spacing:-.6px;color:#141414'>TrueApp <span style='color:#F26B1D'>Business</span></span></div>"
+      : "";
+    const googleButton = isAuthModal
+      ? "<button type='button' id='ta-google-login' style='width:100%;min-height:50px;border:1px solid #E6E1DA;border-radius:15px;background:#FFFFFF;color:#171717;display:flex;align-items:center;justify-content:center;gap:12px;font:700 14px Inter,system-ui'><span style='font-size:22px;font-weight:800;color:#4285F4'>G</span>Continue with Google</button><div style='display:flex;align-items:center;gap:12px;margin:16px 0;color:#8A837B;font-size:11px;font-weight:700;letter-spacing:.08em'><span style='height:1px;background:#E8E4DE;flex:1'></span>OR CONTINUE WITH EMAIL<span style='height:1px;background:#E8E4DE;flex:1'></span></div>"
+      : "";
     const overlay=document.createElement("div"); overlay.id="ta-overlay";
-    overlay.innerHTML="<div class='ta-modal'><h2>"+esc(title)+"</h2><p>"+esc(description)+"</p><form id='ta-form'>"+
-      fields.map(field=>"<label class='ta-label'>"+esc(field.label)+"</label>"+
+    overlay.innerHTML="<div class='ta-modal'>"+brand+"<h2>"+esc(title)+"</h2><p>"+esc(description)+"</p>"+googleButton+
+      "<form id='ta-form'>"+fields.map(field=>"<label class='ta-label'>"+esc(field.label)+"</label>"+
         (field.type==="textarea"?"<textarea class='ta-field' name='"+field.name+"' placeholder='"+esc(field.placeholder||"")+"' "+(field.required?"required":"")+"></textarea>":
         field.type==="select"?"<select class='ta-field' name='"+field.name+"' "+(field.required?"required":"")+">"+field.options.map(option=>"<option value='"+esc(option.value)+"'>"+esc(option.label)+"</option>").join("")+"</select>":
         "<input class='ta-field' name='"+field.name+"' type='"+(field.type||"text")+"' placeholder='"+esc(field.placeholder||"")+"' "+(field.required?"required":"")+(field.min?" min='"+field.min+"'":"")+(field.step?" step='"+field.step+"'":"")+">")).join("")+
       "<button class='ta-primary' type='submit'>Continue</button><button class='ta-secondary' type='button' id='ta-cancel'>Cancel</button><div id='ta-error' style='color:#b42318;font-size:12px;margin-top:8px'></div></form></div>";
     overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();}); document.body.appendChild(overlay);
     document.getElementById("ta-cancel").onclick=()=>overlay.remove();
+    const googleButtonNode=document.getElementById("ta-google-login");
+    if(googleButtonNode) googleButtonNode.addEventListener("click",async()=>{
+      googleButtonNode.disabled=true;
+      googleButtonNode.textContent="Opening Google…";
+      try{await startGoogleSignIn();}
+      catch(reason){toast(reason.message||"Could not open Google sign-in.");googleButtonNode.disabled=false;googleButtonNode.innerHTML="<span style='font-size:22px;font-weight:800;color:#4285F4'>G</span>Continue with Google";}
+    });
     document.getElementById("ta-form").onsubmit=async event=>{
       event.preventDefault(); const button=event.currentTarget.querySelector("[type=submit]"), error=document.getElementById("ta-error");
       button.disabled=true; button.textContent="Please wait…";
@@ -76,6 +90,50 @@
       catch(reason){error.textContent=reason.message||"Something went wrong.";button.disabled=false;button.textContent="Continue";}
     };
   }
+  async function startGoogleSignIn(){
+    const redirectTo="trueappbusiness://auth/callback";
+    const params=new URLSearchParams({
+      provider:"google",
+      redirect_to:redirectTo,
+      scopes:"openid email profile",
+      prompt:"select_account"
+    });
+    localStorage.setItem("trueapp.oauth.returnPage",page);
+    // Open Supabase Auth in the external browser. Android returns to the app
+    // through the registered trueappbusiness://auth/callback deep link.
+    window.location.href=SB+"/auth/v1/authorize?"+params.toString();
+  }
+
+  window.handleTrueAppOAuthCallback=async function(callbackUrl){
+    try{
+      const callback=new URL(callbackUrl);
+      const params=new URLSearchParams(callback.hash.replace(/^#/,""));
+      const error=params.get("error_description")||params.get("error")||callback.searchParams.get("error_description")||callback.searchParams.get("error");
+      if(error)throw new Error(error.replace(/\\+/g," "));
+      const accessToken=params.get("access_token")||callback.searchParams.get("access_token");
+      const refreshToken=params.get("refresh_token")||callback.searchParams.get("refresh_token");
+      if(!accessToken||!refreshToken)throw new Error("Google did not return a valid sign-in session. Please try again.");
+      const response=await fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+accessToken}});
+      const authUser=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(authUser.message||"Could not verify the Google account.");
+      const expiresIn=Number(params.get("expires_in")||3600);
+      saveSession({
+        access_token:accessToken,
+        refresh_token:refreshToken,
+        token_type:params.get("token_type")||"bearer",
+        expires_in:expiresIn,
+        expires_at:Math.floor(Date.now()/1000)+expiresIn,
+        user:authUser
+      });
+      document.getElementById("ta-overlay")?.remove();
+      await boot();
+      toast("Google account connected successfully.");
+    }catch(error){
+      console.error("TrueApp Google sign-in:",error);
+      toast(error.message||"Google sign-in could not be completed.");
+    }
+  };
+
   function auth(mode) {
     const signup=mode==="signup";
     modal(signup?"Create your account":"Welcome back",signup?"Create an account to connect with businesses.":"Sign in to access your chats, groups and orders.",

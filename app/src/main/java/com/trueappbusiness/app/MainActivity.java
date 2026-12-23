@@ -12,14 +12,17 @@ import android.content.Intent;
 import android.net.Uri;
 
 import androidx.webkit.WebViewAssetLoader;
+import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
     private WebView webView;
     private WebViewAssetLoader assetLoader;
+    private String pendingAuthCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        pendingAuthCallback = getTrueAppCallback(getIntent());
 
         getWindow().setStatusBarColor(Color.rgb(20, 20, 20));
         getWindow().setNavigationBarColor(Color.rgb(20, 20, 20));
@@ -56,10 +59,21 @@ public final class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                dispatchPendingAuthCallback();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if ("appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) {
                     return false;
+                }
+                if ("trueappbusiness".equalsIgnoreCase(uri.getScheme())) {
+                    pendingAuthCallback = getTrueAppCallback(uri);
+                    dispatchPendingAuthCallback();
+                    return true;
                 }
                 String scheme = uri.getScheme();
                 if ("https".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme)
@@ -75,6 +89,43 @@ public final class MainActivity extends Activity {
 
         setContentView(webView);
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/Main.dc.html");
+    }
+
+    private String getTrueAppCallback(Intent intent) {
+        if (intent == null) return null;
+        return getTrueAppCallback(intent.getData());
+    }
+
+    private String getTrueAppCallback(Uri uri) {
+        if (uri == null) return null;
+        if (!"trueappbusiness".equalsIgnoreCase(uri.getScheme())) return null;
+        if (!"auth".equalsIgnoreCase(uri.getHost())) return null;
+        if (!"/callback".equalsIgnoreCase(uri.getPath())) return null;
+        return uri.toString();
+    }
+
+    private void dispatchPendingAuthCallback() {
+        if (webView == null || pendingAuthCallback == null) return;
+        final String callback = pendingAuthCallback;
+        pendingAuthCallback = null;
+        final String quoted = JSONObject.quote(callback);
+        final String javascript =
+                "(function(){var callbackUrl=" + quoted + ";var tries=0;" +
+                "function deliver(){if(window.handleTrueAppOAuthCallback){" +
+                "window.handleTrueAppOAuthCallback(callbackUrl);return;}" +
+                "if(tries++<50){setTimeout(deliver,100);}}deliver();})();";
+        webView.evaluateJavascript(javascript, null);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String callback = getTrueAppCallback(intent);
+        if (callback != null) {
+            pendingAuthCallback = callback;
+            dispatchPendingAuthCallback();
+        }
     }
 
     @Override
