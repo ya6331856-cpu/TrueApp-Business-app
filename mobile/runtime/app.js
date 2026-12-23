@@ -98,7 +98,17 @@
       get("businesses",{select:"id,name,slug,tagline,description,city,state,logo_url,cover_url,category_id",listing_status:"eq.published",order:"created_at.desc",limit:100})
     ]);
   }
-  function logo(business,size){return "<span style='width:"+size+"px;height:"+size+"px;flex:none;border-radius:15px;display:grid;place-items:center;font-weight:750;background:#141414;color:#f26b1d'>"+esc(initial(business.name))+"</span>";}
+  function clearPreviewStories(){
+    const strip=divs(root).find(node=>/overflow-x:\s*auto/.test(node.getAttribute("style")||"")&&node.textContent.includes("My update"));
+    if(!strip)return;
+    const ownUpdate=Array.from(strip.children).find(node=>node.textContent.includes("My update"));
+    strip.replaceChildren(...(ownUpdate?[ownUpdate]:[]));
+  }
+  function logo(business,size){
+    const source=business.logo_url&&/^https:\/\//i.test(business.logo_url)?business.logo_url:null;
+    const background=source?"background-image:url('"+esc(source)+"');background-size:cover;background-position:center":"background:#141414;color:#f26b1d";
+    return "<span style='width:"+size+"px;height:"+size+"px;flex:none;border-radius:15px;display:grid;place-items:center;overflow:hidden;font-weight:750;"+background+"'>"+(source?"":esc(initial(business.name)))+"</span>";
+  }
   function businessRow(business){return "<a class='ta-card' href='Profile.dc.html?business="+encodeURIComponent(business.id)+"'>"+logo(business,46)+"<span style='flex:1'><b style='display:block;font-size:14px'>"+esc(business.name)+"</b><span class='ta-muted'>"+esc([business.tagline,business.city].filter(Boolean).join(" · "))+"</span></span><b style='font-size:12px;color:#b94b12'>View</b></a>";}
   async function loadDiscover(){
     const area=scroll(); if(!area)return; await loadDirectory();
@@ -106,7 +116,10 @@
     const categoryHeading=headings.find(x=>x.textContent.trim().toUpperCase()==="CATEGORIES");
     const featuredHeading=headings.find(x=>x.textContent.trim().toUpperCase()==="FEATURED");
     const cityHeading=headings.find(x=>x.textContent.trim().toUpperCase()==="IN YOUR CITY");
-    if(categoryHeading?.nextElementSibling)categoryHeading.nextElementSibling.innerHTML=categories.map(category=>"<button data-category='"+category.id+"' style='border:0;background:none;padding:0'><span style='display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#f4f1ec'>✦</span><span style='font-size:11px'>"+esc(category.name)+"</span></button>").join("");
+    if(categoryHeading?.nextElementSibling)categoryHeading.nextElementSibling.innerHTML=categories.map(category=>{
+      const icons={code:"⌘",building:"⌂",store:"▣",utensils:"♨",truck:"⇢",wrench:"⚒",briefcase:"▣",grid:"⠿"};
+      return "<button data-category='"+category.id+"' style='border:0;background:none;padding:0'><span style='display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#f4f1ec'>"+(icons[category.icon_key]||"✦")+"</span><span style='font-size:11px'>"+esc(category.name)+"</span></button>";
+    }).join("");
     const matches=businesses.filter(b=>(!searchTerm||[b.name,b.city,b.tagline,b.description].join(" ").toLowerCase().includes(searchTerm))&&(!window.taCategory||b.category_id===window.taCategory));
     if(featuredHeading){const old=featuredHeading.nextElementSibling;if(old?.tagName==="A")old.remove();const strip=document.createElement("div");strip.style.cssText="display:flex;overflow-x:auto;gap:10px";strip.innerHTML=matches.slice(0,6).map(businessRow).join("");if(!matches.length)strip.appendChild(empty("No published businesses are available yet."));featuredHeading.after(strip);}
     if(cityHeading){let node=cityHeading.nextElementSibling;while(node&&node.tagName!=="H2"){const next=node.nextElementSibling;node.remove();node=next;}const wrap=document.createElement("div");wrap.innerHTML=matches.map(businessRow).join("");if(!matches.length)wrap.appendChild(empty("No matching businesses found."));cityHeading.after(wrap);}
@@ -114,6 +127,7 @@
   }
   async function loadChats(){
     const area=scroll();if(!area)return;
+    clearPreviewStories();
     if(!user){area.replaceChildren(empty("Sign in to access your chats.","Sign in","signin"));return;}
     // Avoid a PostgREST OR across an embedded relation. Fetch customer and
     // business-owner conversations separately, then merge by conversation ID.
