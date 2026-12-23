@@ -63,8 +63,8 @@
     const overlay=document.createElement("div"); overlay.id="ta-overlay";
     overlay.innerHTML="<div class='ta-modal'><h2>"+esc(title)+"</h2><p>"+esc(description)+"</p><form id='ta-form'>"+
       fields.map(field=>"<label class='ta-label'>"+esc(field.label)+"</label>"+
-        (field.type==="textarea"?"<textarea class='ta-field' name='"+field.name+"' placeholder='"+esc(field.placeholder||"")+"' required></textarea>":
-        field.type==="select"?"<select class='ta-field' name='"+field.name+"'>"+field.options.map(option=>"<option value='"+esc(option.value)+"'>"+esc(option.label)+"</option>").join("")+"</select>":
+        (field.type==="textarea"?"<textarea class='ta-field' name='"+field.name+"' placeholder='"+esc(field.placeholder||"")+"' "+(field.required?"required":"")+"></textarea>":
+        field.type==="select"?"<select class='ta-field' name='"+field.name+"' "+(field.required?"required":"")+">"+field.options.map(option=>"<option value='"+esc(option.value)+"'>"+esc(option.label)+"</option>").join("")+"</select>":
         "<input class='ta-field' name='"+field.name+"' type='"+(field.type||"text")+"' placeholder='"+esc(field.placeholder||"")+"' "+(field.required?"required":"")+(field.min?" min='"+field.min+"'":"")+(field.step?" step='"+field.step+"'":"")+">")).join("")+
       "<button class='ta-primary' type='submit'>Continue</button><button class='ta-secondary' type='button' id='ta-cancel'>Cancel</button><div id='ta-error' style='color:#b42318;font-size:12px;margin-top:8px'></div></form></div>";
     overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();}); document.body.appendChild(overlay);
