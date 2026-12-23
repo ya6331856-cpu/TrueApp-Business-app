@@ -659,6 +659,33 @@
       toast("Business saved. Listing pending review.");if(page==="Profile.dc.html")await loadProfile();
     });
   }
+  async function openBusinessConversation(business){
+    if(!requireUser())return;
+    if(!business)throw Error("Business profile not found.");
+    if(business.owner_id===user.id){location.href="Main.dc.html";return;}
+    const existing=await get("conversations",{select:"id",business_id:"eq."+business.id,created_by:"eq."+user.id,limit:1});
+    if(existing[0]){location.href="Chat.dc.html?conversation="+existing[0].id;return;}
+    try{
+      const created=await insert("conversations",{business_id:business.id,created_by:user.id,subject:null});
+      location.href="Chat.dc.html?conversation="+created[0].id;
+    }catch(error){
+      if(/409|duplicate|unique/i.test(error.message)){
+        const retry=await get("conversations",{select:"id",business_id:"eq."+business.id,created_by:"eq."+user.id,limit:1});
+        if(retry[0]){location.href="Chat.dc.html?conversation="+retry[0].id;return;}
+      }
+      throw error;
+    }
+  }
+  async function shareBusinessProfile(business){
+    const url=location.href;
+    try{
+      if(navigator.share){await navigator.share({title:business.name,text:business.tagline||business.description||"Business profile",url});return;}
+      if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Business profile link copied.");return;}
+      const field=document.createElement("textarea");field.value=url;document.body.appendChild(field);field.select();
+      const copied=document.execCommand("copy");field.remove();if(!copied)throw Error("Could not copy the link.");
+      toast("Business profile link copied.");
+    }catch(error){if(error.name!=="AbortError")toast(error.message||"Could not share profile.");}
+  }
   async function editBusiness(business){
     if(!requireUser()||business.owner_id!==user.id)return;
     modal("Edit business profile","Update the information customers see.",[
@@ -703,12 +730,28 @@
     if(logoSvg){const holder=logoSvg.parentElement;holder.innerHTML=avatarHtml(business,80);holder.style.borderRadius="26px";holder.style.overflow="hidden";}
     Array.from(area.querySelectorAll("*")).filter(x=>!x.children.length).forEach(node=>{
       if(node.textContent.trim()==="SSRAY Global Private Limited")node.textContent=business.name;
-      if(node.textContent.trim()==="Facility management, manpower and IT services")node.textContent=business.tagline||business.description||"Business services";
+      if(node.textContent.trim()==="Facility management, manpower and IT services")node.textContent=business.tagline||"Business profile";
       if(node.textContent.trim()==="[CITY, STATE]")node.textContent=[business.city,business.state].filter(Boolean).join(", ");
     });
+    const aboutHeading=area.querySelector("#about");
+    const aboutCopy=aboutHeading?.nextElementSibling;
+    if(aboutCopy&&aboutCopy.tagName==="P")aboutCopy.textContent=business.description||business.tagline||"No business description added yet.";
+    const removeSection=(headingText)=>{
+      const heading=Array.from(area.querySelectorAll("h2")).find(node=>node.textContent.trim().toLowerCase()===headingText);
+      if(heading){heading.nextElementSibling?.remove();heading.remove();}
+    };
+    removeSection("services");
+    removeSection("business hours");
+    const callLabel=Array.from(area.querySelectorAll("*")).find(node=>!node.children.length&&node.textContent.trim()==="Call");
+    if(callLabel)callLabel.parentElement?.remove();
+    const messageLink=Array.from(area.querySelectorAll("a")).find(node=>node.getAttribute("href")==="Chat.dc.html");
+    if(messageLink){messageLink.dataset.businessMessage="1";messageLink.href="#message";}
+    const shareLabel=Array.from(area.querySelectorAll("*")).find(node=>!node.children.length&&node.textContent.trim()==="Share");
+    if(shareLabel){shareLabel.parentElement.dataset.businessShare="1";shareLabel.parentElement.setAttribute("role","button");shareLabel.parentElement.setAttribute("tabindex","0");}
     const owner=user?.id===business.owner_id;
     const trustPanel=Array.from(area.querySelectorAll("div")).find(node=>node.textContent.includes("Registered company, verified"));
     if(trustPanel&&business.verification_status!=="verified")trustPanel.remove();
+    else if(trustPanel){const title=trustPanel.querySelector("div div");if(title)title.textContent="Business verification completed";const detail=trustPanel.querySelector("div div + div");if(detail)detail.textContent="This business has completed the platform verification process.";}
     const stats=Array.from(area.querySelectorAll("div")).find(node=>node.textContent.includes("Within an hour")&&node.textContent.includes("[YEAR]"));
     if(stats)stats.querySelectorAll(":scope > div").forEach(cell=>{
       if(cell.textContent.includes("Replies")||cell.textContent.includes("Serves"))cell.remove();
@@ -737,7 +780,11 @@
       const map=new Map(people.map(person=>[person.id,person]));
       const average=reviews.length?(reviews.reduce((sum,item)=>sum+item.rating,0)/reviews.length).toFixed(1):"—";
       const ratingPlaceholder=Array.from(area.querySelectorAll("*")).find(node=>!node.children.length&&node.textContent.includes("[RATING] from customers"));
-      if(ratingPlaceholder)ratingPlaceholder.textContent=reviews.length?average+" from "+reviews.length+" customer reviews":"No reviews yet";
+      if(ratingPlaceholder){
+        ratingPlaceholder.textContent=reviews.length?average+" from "+reviews.length+" customer reviews":"No reviews yet";
+        const ratingRow=ratingPlaceholder.parentElement;
+        if(ratingRow){ratingRow.setAttribute("aria-label",reviews.length?"Average customer rating "+average+" out of 5":"No customer ratings yet");ratingRow.querySelectorAll("svg").forEach((star,index)=>star.style.opacity=reviews.length?(index<Math.round(Number(average))?"1":".18"):".18");}
+      }
       const summary=document.createElement("div");summary.style.cssText="display:flex;align-items:center;gap:8px;padding:10px 0 4px";
       summary.innerHTML="<b style='font-size:24px'>"+average+"</b><span class='ta-stars'>★★★★★</span><small class='ta-muted'>"+reviews.length+" review"+(reviews.length===1?"":"s")+"</small>";
       reviewsHeading.after(summary);
@@ -771,6 +818,8 @@
       if(chatOptions){openChatActions(conversationCache.get(chatOptions.dataset.chatOptions)).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-chat-header-options]")){openChatActions(activeConversation).catch(error=>toast(error.message));return;}
       if(event.target.closest("button[aria-label='Edit profile']")){if(activeBusiness)editBusiness(activeBusiness).catch(error=>toast(error.message));return;}
+      if(event.target.closest("[data-business-message]")){event.preventDefault();if(activeBusiness)openBusinessConversation(activeBusiness).catch(error=>toast(error.message));return;}
+      if(event.target.closest("[data-business-share]")){if(activeBusiness)shareBusinessProfile(activeBusiness).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-business-photo]")){if(activeBusiness)changeBusinessLogo(activeBusiness).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-business-edit]")){if(activeBusiness)editBusiness(activeBusiness).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-rate-business]")){if(activeBusiness)rateBusiness(activeBusiness).catch(error=>toast(error.message));return;}
