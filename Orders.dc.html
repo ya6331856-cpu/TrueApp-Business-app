@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Groups</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#141414}
+a{color:inherit;text-decoration:none}
+a:active{opacity:.65}
+*::-webkit-scrollbar{display:none}
+*{scrollbar-width:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; overflow: hidden">
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z" fill="#F26B1D" fill-opacity=".3"></path><path d="M8.5 11.5h7M8.5 14.5h4"></path></g></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" fill="#F26B1D" fill-opacity=".3"></circle><path d="M2.8 20c0-3.5 2.7-5.8 6.2-5.8s6.2 2.3 6.2 5.8z" fill="#F26B1D" fill-opacity=".3"></path><circle cx="17.5" cy="9" r="2.5"></circle><path d="M17.8 14.3c2.2.3 3.7 2.1 3.7 4.7"></path></g></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#F26B1D" fill-opacity=".3"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"></path></g></symbol>
+<symbol id="i-orders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="17" rx="2.5" fill="#F26B1D" fill-opacity=".3"></rect><path d="M9 4h6v3H9z" fill="currentColor"></path><path d="M9 12h6M9 16h4"></path></g></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.6-5h12.8L20 9z" fill="#F26B1D" fill-opacity=".3"></path><path d="M5 9v11h14V9M9.5 20v-5.5h5V20"></path></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></g></symbol>
+<symbol id="i-mega" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10z" fill="#F26B1D" fill-opacity=".3"></path><path d="M17.5 9a4 4 0 0 1 0 6"></path></g></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2.5" fill="#F26B1D" fill-opacity=".3"></rect><path d="M8.5 20h7M12 16.5V20"></path></g></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10l8-6 8 6v10z" fill="#F26B1D" fill-opacity=".3"></path><path d="M9.5 20v-6h5v6"></path></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" fill="#F26B1D" fill-opacity=".3"></circle><path d="M20 20l-4-4"></path></g></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#F26B1D" fill-opacity=".3"></path></g></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" fill="#F26B1D" fill-opacity=".3"></rect><path d="M10 9.5L7.5 12l2.5 2.5M14 9.5l2.5 2.5-2.5 2.5"></path></g></symbol>
+<symbol id="i-build" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V9l7-5 7 5v11" fill="#F26B1D" fill-opacity=".3"></path></g></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18"></path><path d="M13.5 11H17V3c-2.5 1-3.5 4-3.5 8zM17 11v10" fill="#F26B1D" fill-opacity=".3"></path></g></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z" fill="#F26B1D" fill-opacity=".3"></path><path d="M14 10h4l3 3v3h-7z"></path><circle cx="7" cy="18" r="1.8" fill="#FFFFFF"></circle><circle cx="17" cy="18" r="1.8" fill="#FFFFFF"></circle></g></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6a4 4 0 0 0 4.9 5L10 20.4a2.1 2.1 0 0 1-3-3L16.5 8A4 4 0 0 0 14.5 6z" fill="#F26B1D" fill-opacity=".3"></path></g></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></g></symbol>
+<symbol id="i-ver" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#F26B1D"></rect><rect x="4" y="4" width="16" height="16" rx="4" fill="#F26B1D" transform="rotate(45 12 12)"></rect><path d="M8.3 12.3l2.5 2.5 5-5.2" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+</defs></svg>
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 22px 20px 12px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Orders</h1>
+<button style="min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; border: 0; background: #141414; color: #FFFFFF; font: 700 14px 'Inter', sans-serif; display: flex; align-items: center; gap: 6px"><svg width="20" height="20" aria-hidden="true" style="color: #F26B1D"><use href="#i-plus"></use></svg>Add item</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 20px 12px"><div style="padding: 14px; border-radius: 20px; background: #141414"><div style="font-size: 12px; font-weight: 600; color: #D9D3C8">New</div><div style="margin-top: 4px; font-size: 28px; font-weight: 700; color: #F26B1D">3</div></div><div style="padding: 14px; border-radius: 20px; background: #F4F1EC"><div style="font-size: 12px; font-weight: 600; color: #4F4A43">In progress</div><div style="margin-top: 4px; font-size: 28px; font-weight: 700">5</div></div><div style="padding: 14px; border-radius: 20px; background: #F4F1EC"><div style="font-size: 12px; font-weight: 600; color: #4F4A43">Completed</div><div style="margin-top: 4px; font-size: 28px; font-weight: 700">12</div></div></div>
+<div style="display: flex; gap: 8px; padding: 4px 20px 12px; overflow-x: auto"><button style="flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #141414; color: #FFFFFF; font: 600 14px 'Inter', sans-serif">All</button><button style="flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #F4F1EC; color: #141414; font: 500 14px 'Inter', sans-serif">New</button><button style="flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #F4F1EC; color: #141414; font: 500 14px 'Inter', sans-serif">In progress</button><button style="flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #F4F1EC; color: #141414; font: 500 14px 'Inter', sans-serif">Completed</button></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="padding: 16px; background: #FAF8F5; border-radius: 22px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="position: relative; overflow: hidden; width: 46px; height: 46px; border-radius: 15px; background: #FFE3CF; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; color: #141414"><span style="position: absolute; right: -8px; top: -8px; width: 22px; height: 22px; border-radius: 11px; background: #141414"></span>AT</div>
+<div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Aarav Traders</div><div style="font-size: 13px; color: #4F4A43">Order #[NO]</div></div>
+<span style="padding: 5px 10px; border-radius: 12px; background: #FFE3CF; color: #8A3A0A; font-size: 12px; font-weight: 700">New</span>
+</div>
+<div style="margin-top: 12px; display: flex; justify-content: space-between; font-size: 14px"><span style="color: #4F4A43">Monthly housekeeping</span><span style="font-weight: 700">[PRICE]</span></div><div style="margin-top: 12px; display: flex; gap: 8px"><a href="Chat.dc.html" style="flex: 1; min-height: 44px; border-radius: 14px; background: #F26B1D; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">Send quote</a><button style="flex: 1; min-height: 44px; border-radius: 14px; border: 0; background: #FFFFFF; color: #141414; font: 600 14px 'Inter', sans-serif">Details</button></div></div><div style="padding: 16px; background: #FAF8F5; border-radius: 22px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="position: relative; overflow: hidden; width: 46px; height: 46px; border-radius: 15px; background: #EDE9E3; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; color: #141414"><span style="position: absolute; right: -8px; top: -8px; width: 22px; height: 22px; border-radius: 11px; background: #F26B1D"></span>MF</div>
+<div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Metro Facility Services</div><div style="font-size: 13px; color: #4F4A43">Order #[NO]</div></div>
+<span style="padding: 5px 10px; border-radius: 12px; background: #141414; color: #FFFFFF; font-size: 12px; font-weight: 700">In progress</span>
+</div>
+<div style="margin-top: 12px; display: flex; justify-content: space-between; font-size: 14px"><span style="color: #4F4A43">Labour supply, 3 months</span><span style="font-weight: 700">[PRICE]</span></div><div style="margin-top: 12px; height: 8px; border-radius: 4px; background: #EDE9E3; overflow: hidden"><div style="width: 55%; height: 100%; background: #F26B1D; border-radius: 4px"></div></div><div style="margin-top: 6px; font-size: 12px; color: #4F4A43">Month 2 of 3</div></div><div style="padding: 16px; background: #FAF8F5; border-radius: 22px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="position: relative; overflow: hidden; width: 46px; height: 46px; border-radius: 15px; background: #141414; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; color: #FFFFFF"><span style="position: absolute; right: -8px; top: -8px; width: 22px; height: 22px; border-radius: 11px; background: #F26B1D"></span>KI</div>
+<div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Kiran Interiors</div><div style="font-size: 13px; color: #4F4A43">Order #[NO]</div></div>
+<span style="padding: 5px 10px; border-radius: 12px; background: #E6F4EA; color: #14532D; font-size: 12px; font-weight: 700">Completed</span>
+</div>
+<div style="margin-top: 12px; display: flex; justify-content: space-between; font-size: 14px"><span style="color: #4F4A43">Company website</span><span style="font-weight: 700">[PRICE]</span></div></div>
+</div>
+<nav aria-label="Main" style="margin: 6px 14px 14px; padding: 8px; border-radius: 32px; background: #141414; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 14px 30px rgba(20,20,20,0.28)">
+<a href="Main.dc.html" aria-label="Chats" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-chat"></use></svg></a>
+<a href="Groups.dc.html" aria-label="Groups" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-users"></use></svg></a>
+<a href="Discover.dc.html" aria-label="Discover" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-compass"></use></svg></a>
+<a href="Orders.dc.html" aria-current="page" style="height: 48px; padding: 0 16px; border-radius: 24px; background: #F26B1D; color: #141414; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><svg width="22" height="22" aria-hidden="true"><use href="#i-orders"></use></svg>Orders</a>
+<a href="Profile.dc.html" aria-label="Profile" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-store"></use></svg></a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

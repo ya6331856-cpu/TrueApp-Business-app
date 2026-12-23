@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Business profile</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#141414}
+a{color:inherit;text-decoration:none}
+a:active{opacity:.65}
+*::-webkit-scrollbar{display:none}
+*{scrollbar-width:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; overflow: hidden">
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z" fill="#F26B1D" fill-opacity=".3"></path><path d="M8.5 11.5h7M8.5 14.5h4"></path></g></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" fill="#F26B1D" fill-opacity=".3"></circle><path d="M2.8 20c0-3.5 2.7-5.8 6.2-5.8s6.2 2.3 6.2 5.8z" fill="#F26B1D" fill-opacity=".3"></path><circle cx="17.5" cy="9" r="2.5"></circle><path d="M17.8 14.3c2.2.3 3.7 2.1 3.7 4.7"></path></g></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#F26B1D" fill-opacity=".3"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"></path></g></symbol>
+<symbol id="i-orders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="17" rx="2.5" fill="#F26B1D" fill-opacity=".3"></rect><path d="M9 4h6v3H9z" fill="currentColor"></path><path d="M9 12h6M9 16h4"></path></g></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.6-5h12.8L20 9z" fill="#F26B1D" fill-opacity=".3"></path><path d="M5 9v11h14V9M9.5 20v-5.5h5V20"></path></g></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></g></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" fill="#F26B1D" fill-opacity=".3"></path></g></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5" fill="#F26B1D" fill-opacity=".3"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"></path></g></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" fill="#F26B1D" fill-opacity=".3"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></g></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" fill="#F26B1D" fill-opacity=".3"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></g></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21z" fill="#F26B1D" fill-opacity=".3"></path><circle cx="12" cy="9.5" r="2.5"></circle></g></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17l-5.6 3.2 1.2-6.3L3 9.6l6.3-.8z" fill="#F26B1D"></path></symbol>
+<symbol id="i-ver" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#F26B1D"></rect><rect x="4" y="4" width="16" height="16" rx="4" fill="#F26B1D" transform="rotate(45 12 12)"></rect><path d="M8.3 12.3l2.5 2.5 5-5.2" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+</defs></svg>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto">
+
+<div data-picture-slot="" style="position: relative; width: 100%; height: 150px; background: #FFE3CF; display: grid; place-items: center; color: #8A3A0A; font-size: 13px; font-weight: 600">Cover photo
+<a href="Main.dc.html" aria-label="Back to chats" style="position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: grid; place-items: center; color: #141414"><svg width="22" height="22" aria-hidden="true"><use href="#i-back"></use></svg></a>
+<button aria-label="Edit profile" style="position: absolute; top: 16px; right: 16px; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: #141414; color: #FFFFFF; font: 600 14px 'Inter', sans-serif">Edit</button>
+</div>
+
+<div style="padding: 0 20px">
+<div style="position: relative; z-index: 2; margin-top: -44px; width: 88px; height: 88px; border-radius: 28px; background: #FFFFFF; padding: 4px; box-sizing: border-box; box-shadow: 0 8px 20px rgba(20,20,20,0.12)">
+<svg width="80" height="80" viewBox="0 0 72 72" role="img" aria-label="SSRAY Global logo"><rect x="2" y="2" width="68" height="68" rx="22" fill="#141414"></rect><path d="M54 19H36.5A8.5 8.5 0 0 0 36.5 36" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M36.5 36H37.5A8.5 8.5 0 0 1 37.5 53H18" fill="none" stroke="#F26B1D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</div>
+
+<div style="display: flex; align-items: flex-start; gap: 8px; margin-top: 12px"><h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25">SSRAY Global Private Limited</h1><svg width="24" height="24" role="img" aria-label="Verified business" style="flex: none"><use href="#i-ver"></use></svg></div>
+<div style="margin-top: 4px; font-size: 14px; color: #4F4A43">Facility management, manpower and IT services</div>
+<div style="margin-top: 8px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #4F4A43">
+<span style="display: flex; align-items: center; gap: 4px; color: #141414"><svg width="18" height="18" aria-hidden="true"><use href="#i-pin"></use></svg><span style="color: #4F4A43">[CITY, STATE]</span></span>
+<span style="display: flex; align-items: center; gap: 1px" role="img" aria-label="Rated by verified customers"><svg width="16" height="16" aria-hidden="true"><use href="#i-star"></use></svg><svg width="16" height="16" aria-hidden="true"><use href="#i-star"></use></svg><svg width="16" height="16" aria-hidden="true"><use href="#i-star"></use></svg><svg width="16" height="16" aria-hidden="true"><use href="#i-star"></use></svg><svg width="16" height="16" aria-hidden="true"><use href="#i-star"></use></svg><span style="margin-left: 4px">[RATING] from customers</span></span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 18px">
+<a href="Chat.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 100%; height: 50px; border-radius: 17px; background: #F26B1D; color: #141414; display: grid; place-items: center"><svg width="24" height="24" aria-hidden="true"><use href="#i-chat"></use></svg></span><span style="font-size: 12px; font-weight: 600">Message</span></a>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 100%; height: 50px; border-radius: 17px; background: #141414; color: #FFFFFF; display: grid; place-items: center"><svg width="24" height="24" aria-hidden="true"><use href="#i-phone"></use></svg></span><span style="font-size: 12px; font-weight: 600">Call</span></div>
+<a href="#catalog" style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 100%; height: 50px; border-radius: 17px; background: #141414; color: #FFFFFF; display: grid; place-items: center"><svg width="24" height="24" aria-hidden="true"><use href="#i-grid"></use></svg></span><span style="font-size: 12px; font-weight: 600">Catalog</span></a>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 100%; height: 50px; border-radius: 17px; background: #141414; color: #FFFFFF; display: grid; place-items: center"><svg width="24" height="24" aria-hidden="true"><use href="#i-share"></use></svg></span><span style="font-size: 12px; font-weight: 600">Share</span></div>
+</div>
+
+<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #FAF8F5; border-radius: 20px">
+<div style="padding: 14px 8px; text-align: center"><div style="font-size: 12px; color: #4F4A43">Replies</div><div style="margin-top: 2px; font-size: 14px; font-weight: 700">Within an hour</div></div>
+<div style="padding: 14px 8px; text-align: center; border-left: 1px solid #E8E4DE; border-right: 1px solid #E8E4DE"><div style="font-size: 12px; color: #4F4A43">On the app</div><div style="margin-top: 2px; font-size: 14px; font-weight: 700">Since [YEAR]</div></div>
+<div style="padding: 14px 8px; text-align: center"><div style="font-size: 12px; color: #4F4A43">Serves</div><div style="margin-top: 2px; font-size: 14px; font-weight: 700">[AREAS]</div></div>
+</div>
+
+<div style="margin-top: 14px; padding: 14px 16px; background: #141414; color: #FFFFFF; border-radius: 20px; display: flex; gap: 12px; align-items: flex-start">
+<svg width="26" height="26" aria-hidden="true" style="flex: none; color: #F26B1D"><use href="#i-shield"></use></svg>
+<div><div style="font-size: 14px; font-weight: 700">Registered company, verified</div><div style="margin-top: 2px; font-size: 13px; color: #D9D3C8">Company registration, GST and phone number checked by the app.</div></div>
+</div>
+
+<div style="margin: 24px -20px 0; padding: 0 20px; display: flex; gap: 24px; border-bottom: 1px solid #E8E4DE">
+<a href="#about" style="min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 700; border-bottom: 3px solid #F26B1D">About</a>
+<a href="#catalog" style="min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 500; color: #4F4A43">Catalog</a>
+<a href="#reviews" style="min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 500; color: #4F4A43">Reviews</a>
+</div>
+
+<h2 id="about" style="margin: 24px 0 8px; font-size: 16px; font-weight: 700">About</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #3A362F">One team for housekeeping, trained manpower and IT. Offices, housing societies and showrooms get one contract and one point of contact.</p>
+
+<h2 style="margin: 24px 0 8px; font-size: 16px; font-weight: 700">Services</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 8px 14px; border-radius: 18px; background: #FFE3CF; font-size: 13px; font-weight: 600">Housekeeping</span>
+<span style="padding: 8px 14px; border-radius: 18px; background: #F4F1EC; font-size: 13px; font-weight: 600">Labour supply</span>
+<span style="padding: 8px 14px; border-radius: 18px; background: #F4F1EC; font-size: 13px; font-weight: 600">High-rise cleaning</span>
+<span style="padding: 8px 14px; border-radius: 18px; background: #FFE3CF; font-size: 13px; font-weight: 600">Websites and apps</span>
+<span style="padding: 8px 14px; border-radius: 18px; background: #F4F1EC; font-size: 13px; font-weight: 600">Cloud setup</span>
+</div>
+
+<h2 style="margin: 24px 0 8px; font-size: 16px; font-weight: 700">Business hours</h2>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #FAF8F5; border-radius: 16px; font-size: 14px"><span>Mon to Sat, [HOURS]</span><span style="padding: 4px 10px; border-radius: 12px; background: #E6F4EA; color: #14532D; font-size: 12px; font-weight: 700">Open now</span></div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; margin: 28px 0 8px"><h2 id="catalog" style="margin: 0; font-size: 16px; font-weight: 700">Catalog</h2><span style="font-size: 13px; font-weight: 600; color: #8A3A0A">See all</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div><div data-picture-slot="" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #FFE3CF; display: grid; place-items: center; color: #8A3A0A; font-size: 12px; font-weight: 600">Photo</div><div style="margin-top: 8px; font-size: 14px; font-weight: 600">Monthly housekeeping</div><div style="font-size: 13px; color: #4F4A43">Ask for price</div></div>
+<div><div data-picture-slot="" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #EDE9E3; display: grid; place-items: center; color: #4F4A43; font-size: 12px; font-weight: 600">Photo</div><div style="margin-top: 8px; font-size: 14px; font-weight: 600">Manpower supply</div><div style="font-size: 13px; color: #4F4A43">Ask for price</div></div>
+<div><div data-picture-slot="" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #EDE9E3; display: grid; place-items: center; color: #4F4A43; font-size: 12px; font-weight: 600">Photo</div><div style="margin-top: 8px; font-size: 14px; font-weight: 600">Company website</div><div style="font-size: 13px; color: #4F4A43">Ask for price</div></div>
+<div><div data-picture-slot="" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #FFE3CF; display: grid; place-items: center; color: #8A3A0A; font-size: 12px; font-weight: 600">Photo</div><div style="margin-top: 8px; font-size: 14px; font-weight: 600">Cloud setup</div><div style="font-size: 13px; color: #4F4A43">Ask for price</div></div>
+</div>
+
+<h2 id="reviews" style="margin: 28px 0 10px; font-size: 16px; font-weight: 700">Reviews</h2>
+<div style="padding: 14px 16px; background: #FAF8F5; border-radius: 20px">
+<div style="display: flex; align-items: center; gap: 10px"><div style="position: relative; overflow: hidden; width: 40px; height: 40px; border-radius: 14px; background: #FFE3CF; display: grid; place-items: center; font-weight: 700; font-size: 14px"><span style="position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; border-radius: 9px; background: #141414"></span>AT</div><div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Aarav Traders</div><div style="font-size: 12px; color: #4F4A43">Verified customer</div></div></div>
+<p style="margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #3A362F">Staff reach on time and the daily checklist is followed. One contact for everything.</p>
+</div>
+<div style="padding: 14px 16px; background: #FAF8F5; border-radius: 20px; margin-top: 10px; margin-bottom: 24px">
+<div style="display: flex; align-items: center; gap: 10px"><div style="position: relative; overflow: hidden; width: 40px; height: 40px; border-radius: 14px; background: #141414; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 14px"><span style="position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; border-radius: 9px; background: #F26B1D"></span>KI</div><div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Kiran Interiors</div><div style="font-size: 12px; color: #4F4A43">Verified customer</div></div></div>
+<p style="margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #3A362F">Quote came in the chat and we accepted it there. Simple and quick.</p>
+</div>
+</div>
+
+</div>
+
+<nav aria-label="Main" style="margin: 6px 14px 14px; padding: 8px; border-radius: 32px; background: #141414; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 14px 30px rgba(20,20,20,0.28)">
+<a href="Main.dc.html" aria-label="Chats" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-chat"></use></svg></a>
+<a href="Groups.dc.html" aria-label="Groups" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-users"></use></svg></a>
+<a href="Discover.dc.html" aria-label="Discover" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-compass"></use></svg></a>
+<a href="Orders.dc.html" aria-label="Orders" style="width: 52px; height: 48px; display: grid; place-items: center; color: #D9D3C8"><svg width="24" height="24" aria-hidden="true"><use href="#i-orders"></use></svg></a>
+<a href="Profile.dc.html" aria-current="page" style="height: 48px; padding: 0 16px; border-radius: 24px; background: #F26B1D; color: #141414; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><svg width="22" height="22" aria-hidden="true"><use href="#i-store"></use></svg>Profile</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
