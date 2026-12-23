@@ -246,8 +246,9 @@
       const groups=[...grouped.entries()].map(([id,items])=>({user_id:id,person:byId.get(id)||{display_name:"Business"},stories:items}));
       const own=groups.find(group=>group.user_id===user.id);
       const ownButton=document.createElement("button");ownButton.className="ta-story-tile";
-      ownButton.innerHTML="<span class='ta-story-ring' style='border-style:dashed;border-color:#b8b1a6;position:relative'>"+avatarHtml(profile,50)+"<span style='position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:#f26b1d;color:#141414;display:grid;place-items:center;font-size:18px;border:2px solid white'>+</span></span><span>My update</span>";
-      ownButton.onclick=()=>own?openStoryViewer(own,0):uploadStory();strip.appendChild(ownButton);
+      ownButton.innerHTML="<span class='ta-story-ring' style='border-style:dashed;border-color:#b8b1a6;position:relative'>"+avatarHtml(profile,50)+"<span data-story-add='1' style='position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:#f26b1d;color:#141414;display:grid;place-items:center;font-size:18px;border:2px solid white'>+</span></span><span>My update</span>";
+      ownButton.onclick=()=>own?openStoryViewer(own,0):uploadStory();
+      ownButton.querySelector("[data-story-add]").onclick=event=>{event.stopPropagation();uploadStory();};strip.appendChild(ownButton);
       groups.filter(group=>group.user_id!==user.id).forEach(group=>{
         const tile=document.createElement("button");tile.className="ta-story-tile";
         tile.innerHTML="<span class='ta-story-ring'>"+avatarHtml(group.person,50)+"</span><span>"+esc((group.person.display_name||group.person.name||"Business").split(" ")[0])+"</span>";
@@ -298,7 +299,7 @@
       if(node.hasAttribute("data-locked")||(/Catalog/.test(content)&&/Quick replies/.test(content)&&/Broadcast/.test(content)))node.remove();
       else if(/Customers/.test(content)&&/Suppliers/.test(content))node.remove();
     });
-    const strip=storyStrip();if(strip){strip.id="ta-story-strip";}
+    const strip=storyStrip();if(strip){strip.id="ta-story-strip";}root.querySelector("button[aria-label='Search']")?.remove();
   }
   async function addHomeSettingsButton(){
     const newChat=root.querySelector("button[aria-label='New chat']");if(!newChat||root.querySelector("[data-home-settings]"))return;
@@ -333,7 +334,7 @@
   }
   async function loadChats(){
     const area=scroll();if(!area)return;pruneChatHome();
-    if(!user){area.replaceChildren(empty("Sign in to access your chats.","Sign in","signin"));return;}
+    if(!user){storyStrip()?.remove();area.replaceChildren(empty("Sign in to access your chats.","Sign in","signin"));return;}
     await getOwnProfile();await addHomeSettingsButton();await renderStories();
     const ownedBusinesses=await get("businesses",{select:"id",owner_id:"eq."+user.id});
     const businessIds=ownedBusinesses.map(item=>item.id);
@@ -653,7 +654,6 @@
       const summary=document.createElement("div");summary.style.cssText="display:flex;align-items:center;gap:8px;padding:10px 0 4px";
       summary.innerHTML="<b style='font-size:24px'>"+average+"</b><span class='ta-stars'>★★★★★</span><small class='ta-muted'>"+reviews.length+" review"+(reviews.length===1?"":"s")+"</small>";
       reviewsHeading.after(summary);
-      if(!owner&&user){const rate=document.createElement("button");rate.className="ta-action";rate.textContent="Rate business";rate.onclick=()=>rateBusiness(business);summary.after(rate);}
       if(!reviews.length){const note=document.createElement("div");note.className="ta-muted";note.style.padding="12px 0";note.textContent="No reviews yet.";summary.after(note);}
       reviews.forEach(review=>{
         const person=map.get(review.author_id)||{display_name:"Customer"},card=document.createElement("div");card.className="ta-review";
