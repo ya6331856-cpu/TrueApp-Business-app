@@ -61,6 +61,6 @@ There are currently **zero users, profiles, businesses, messages, groups, orders
 2. `20261223050004_trueapp_business_write_security`
 3. `20261223050055_trueapp_business_least_privilege_grants`
 4. `20261223051505_trueapp_group_membership_rls_and_profile_write`
-5. `202612230521xx_trueapp_business_pending_listing_default` (hosted migration version shown by Supabase migration history)
+5. `20261223051958_trueapp_business_pending_listing_default` (hosted migration version shown by Supabase migration history)
 
 Keep future schema changes in version-controlled SQL migrations before applying them to hosted environments.
