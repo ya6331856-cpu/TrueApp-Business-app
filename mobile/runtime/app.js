@@ -9,6 +9,7 @@
   let session = null, user = null, conversationId = new URLSearchParams(location.search).get("conversation");
   let businessId = new URLSearchParams(location.search).get("business"), filter = "All", searchTerm = "";
   let directoryLoaded = false, ownProfile = null, activeBusiness = null, activeConversation = null, chatBusy = false, conversationCache = new Map();
+  let chatSearchTerm = "", chatEntries = [];
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const initial = value => String(value || "TB").trim().split(/\s+/).slice(0,2).map(x => x[0] || "").join("").toUpperCase();
   const divs = node => Array.from((node || root)?.children || []).filter(x => x.tagName === "DIV");
@@ -36,6 +37,15 @@
       ".ta-avatar img{width:100%;height:100%;object-fit:cover;display:block}.ta-story-strip{display:flex;gap:14px;padding:10px 18px 12px;overflow-x:auto;overscroll-behavior-x:contain}",
       ".ta-story-tile{width:64px;flex:none;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#4f4a43;font:12px Inter,system-ui}",
       ".ta-story-ring{width:60px;height:60px;padding:3px;box-sizing:border-box;border-radius:50%;border:2px solid #f26b1d;display:grid;place-items:center}",
+      ".ta-chat-search{position:relative;margin:8px 16px 10px;min-height:48px;border:1px solid #e8e4de;border-radius:16px;background:#f4f1ec;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box}",
+      ".ta-chat-search svg{width:19px;height:19px;flex:none;color:#777067}",
+      ".ta-chat-search input{width:100%;min-width:0;height:46px;border:0;outline:0;background:transparent;color:#171717;font:14px Inter,system-ui}",
+      ".ta-chat-search input::placeholder{color:#777067}",
+      ".ta-chat-search button{border:0;background:transparent;color:#777067;font-size:20px;width:28px;height:32px}",
+      ".ta-avatar{position:relative;color:#777067;background:#eeeae4}",
+      ".ta-avatar-business{color:#694b35;background:#eee5db}",
+      ".ta-avatar-group{color:#65527b;background:#eee8f4}",
+      ".ta-avatar img{position:absolute;inset:0}",
       ".ta-chat-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #f0ede8;background:#fff}",
       ".ta-chat-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:#141414;text-decoration:none}",
       ".ta-chat-copy{min-width:0;flex:1}.ta-chat-copy strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:650}",
@@ -189,13 +199,19 @@
     directoryLoaded=true;
   }
   function avatarHtml(person,size){
-    const name=person?.display_name||person?.name||"TrueApp";
+    const name=person?.display_name||person?.name||"Account";
     const source=person?.avatar_url||person?.logo_url||"";
     const safeSource=/^https:\/\//i.test(source)?esc(source):"";
-    return "<span class='ta-avatar' style='width:"+size+"px;height:"+size+"px;font-size:"+Math.max(12,Math.round(size*.28))+"px'>"+
-      (safeSource?"<img src='"+safeSource+"' alt='"+esc(name)+"' loading='lazy'>":esc(initial(name)))+"</span>";
+    const kind=person?.is_group?"group":person?.is_business?"business":"person";
+    const fallback=kind==="business"
+      ? "<svg viewBox='0 0 48 48' width='58%' height='58%' aria-hidden='true'><path d='M8 41V17l16-9v33M24 18h16v23M4 41h40M15 22h4m-4 7h4m-4 7h4m10-12h5m-5 7h5m-5 7h5' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+      : kind==="group"
+      ? "<svg viewBox='0 0 48 48' width='60%' height='60%' aria-hidden='true'><circle cx='18' cy='17' r='7' fill='none' stroke='currentColor' stroke-width='2.5'/><circle cx='33' cy='19' r='5' fill='none' stroke='currentColor' stroke-width='2.5'/><path d='M5 39c0-8 5-13 13-13s13 5 13 13M29 29c7-1 13 3 14 10' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round'/></svg>"
+      : "<svg viewBox='0 0 48 48' width='58%' height='58%' aria-hidden='true'><circle cx='24' cy='17' r='8' fill='none' stroke='currentColor' stroke-width='2.5'/><path d='M8 42c0-9 6-15 16-15s16 6 16 15' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round'/></svg>";
+    return "<span class='ta-avatar ta-avatar-"+kind+"' role='img' aria-label='"+esc(name)+"' style='width:"+size+"px;height:"+size+"px'>"+fallback+
+      (safeSource?"<img src='"+safeSource+"' alt='"+esc(name)+"' loading='lazy' onerror='this.remove()'>":"")+"</span>";
   }
-  function logo(business,size){return avatarHtml(business,size);}
+  function logo(business,size){return avatarHtml({...business,is_business:true},size);}
   function businessRow(business){return "<a class='ta-card' href='Profile.dc.html?business="+encodeURIComponent(business.id)+"'>"+logo(business,46)+"<span style='flex:1'><b style='display:block;font-size:14px'>"+esc(business.name)+"</b><span class='ta-muted'>"+esc([business.tagline,business.city].filter(Boolean).join(" · "))+"</span></span><b style='font-size:12px;color:#b94b12'>View</b></a>";}
   function storyStrip(){
     let strip=document.getElementById("ta-story-strip");
@@ -299,7 +315,47 @@
       if(node.hasAttribute("data-locked")||(/Catalog/.test(content)&&/Quick replies/.test(content)&&/Broadcast/.test(content)))node.remove();
       else if(/Customers/.test(content)&&/Suppliers/.test(content))node.remove();
     });
-    const strip=storyStrip();if(strip){strip.id="ta-story-strip";}root.querySelector("button[aria-label='Search']")?.remove();
+    const strip=storyStrip();if(strip)strip.id="ta-story-strip";
+    root.querySelector("button[aria-label='Search']")?.remove();
+  }
+  function addChatSearchBar(){
+    const strip=storyStrip(),area=scroll();if(!strip||!area)return;
+    let wrap=document.getElementById("ta-chat-search-wrap");
+    if(!wrap){
+      wrap=document.createElement("div");wrap.id="ta-chat-search-wrap";wrap.className="ta-chat-search";
+      wrap.innerHTML="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.8'></circle><path d='m16 16 5 5'></path></svg><input id='ta-chat-search' type='search' autocomplete='off' placeholder='Search chats or messages' aria-label='Search chats or messages'><button type='button' id='ta-chat-search-clear' aria-label='Clear search' hidden>×</button>";
+      strip.after(wrap);
+      const input=wrap.querySelector("#ta-chat-search"),clear=wrap.querySelector("#ta-chat-search-clear");
+      input.addEventListener("input",()=>{
+        chatSearchTerm=input.value.trim().toLocaleLowerCase();
+        clear.hidden=!input.value;renderChatEntries(area);
+      });
+      clear.addEventListener("click",()=>{input.value="";chatSearchTerm="";clear.hidden=true;renderChatEntries(area);input.focus();});
+    }else if(wrap.previousElementSibling!==strip)strip.after(wrap);
+  }
+  function renderChatEntries(area){
+    if(!area)return;
+    const term=chatSearchTerm;
+    const filtered=chatEntries.filter(entry=>{
+      if(!term)return true;
+      const person=entry.person||{},business=entry.conversation.businesses||{};
+      return [person.display_name,person.name,business.name,entry.conversation.subject,entry.message?.body]
+        .filter(Boolean).some(value=>String(value).toLocaleLowerCase().includes(term));
+    });
+    area.replaceChildren();
+    if(!filtered.length){
+      area.appendChild(term?empty("No chats or messages match your search."):empty("Your chats will appear here when you contact a business.","Find businesses","discover"));
+      return;
+    }
+    filtered.forEach(entry=>{
+      const {conversation,person,message}=entry,row=document.createElement("div");
+      row.className="ta-chat-row";
+      const link=document.createElement("a");link.className="ta-chat-open";link.href="Chat.dc.html?conversation="+conversation.id;
+      link.innerHTML=avatarHtml(person,52)+"<span class='ta-chat-copy'><strong>"+esc(person.display_name||"Account")+"</strong><small>"+esc(message?.body||conversation.subject||"Start a conversation")+"</small></span>"+
+        "<small class='ta-muted' style='flex:none'>"+esc(stamp(message?.created_at||conversation.updated_at))+"</small>";
+      const more=document.createElement("button");more.className="ta-chat-more";more.type="button";more.setAttribute("aria-label","Chat options");more.dataset.chatOptions=conversation.id;more.textContent="⋮";
+      row.append(link,more);area.appendChild(row);
+    });
   }
   async function addHomeSettingsButton(){
     const newChat=root.querySelector("button[aria-label='New chat']");if(!newChat||root.querySelector("[data-home-settings]"))return;
@@ -334,13 +390,13 @@
   }
   async function loadChats(){
     const area=scroll();if(!area)return;pruneChatHome();
-    if(!user){storyStrip()?.remove();area.replaceChildren(empty("Sign in to access your chats.","Sign in","signin"));return;}
-    await getOwnProfile();await addHomeSettingsButton();await renderStories();
+    if(!user){storyStrip()?.remove();document.getElementById("ta-chat-search-wrap")?.remove();area.replaceChildren(empty("Sign in to access your chats.","Sign in","signin"));return;}
+    await getOwnProfile();await addHomeSettingsButton();await renderStories();addChatSearchBar();
     const ownedBusinesses=await get("businesses",{select:"id",owner_id:"eq."+user.id});
     const businessIds=ownedBusinesses.map(item=>item.id);
     const [customerConversations,ownerConversations,blockedByMe,blockedMe,hiddenRows]=await Promise.all([
-      get("conversations",{select:"id,business_id,created_by,subject,updated_at,businesses(id,name,owner_id,logo_url)",created_by:"eq."+user.id,order:"updated_at.desc",limit:80}),
-      businessIds.length?get("conversations",{select:"id,business_id,created_by,subject,updated_at,businesses(id,name,owner_id,logo_url)",business_id:"in.("+businessIds.join(",")+")",order:"updated_at.desc",limit:80}):Promise.resolve([]),
+      get("conversations",{select:"id,business_id,created_by,subject,updated_at,businesses(id,name,owner_id,logo_url)",created_by:"eq."+user.id,order:"updated_at.desc",limit:100}),
+      businessIds.length?get("conversations",{select:"id,business_id,created_by,subject,updated_at,businesses(id,name,owner_id,logo_url)",business_id:"in.("+businessIds.join(",")+")",order:"updated_at.desc",limit:100}):Promise.resolve([]),
       get("user_blocks",{select:"blocked_user_id",blocker_id:"eq."+user.id}),
       get("user_blocks",{select:"blocker_id",blocked_user_id:"eq."+user.id}),
       get("conversation_hides",{select:"conversation_id",user_id:"eq."+user.id})
@@ -352,31 +408,24 @@
       if(hidden.has(item.id))return false;
       const other=item.created_by===user.id?item.businesses?.owner_id:item.created_by;
       return !other||!blocked.has(other);
-    }).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,80);
-    if(!rows.length){conversationCache=new Map();area.replaceChildren(empty("Your chats will appear here when you contact a business.","Find businesses","discover"));return;}
+    });
+    if(!rows.length){chatEntries=[];conversationCache=new Map();renderChatEntries(area);return;}
     const customerIds=[...new Set(rows.filter(item=>item.created_by!==user.id).map(item=>item.created_by))];
     const customerProfiles=customerIds.length?await get("profiles",{select:"id,display_name,avatar_url",id:"in.("+customerIds.join(",")+")"}):[];
     const contactMap=new Map(customerProfiles.map(profile=>[profile.id,profile]));
     rows.forEach(conversation=>{
       const business=conversation.businesses||{};
       conversation.contactPerson=conversation.created_by===user.id
-        ? {display_name:business.name||"Business",avatar_url:business.logo_url}
-        : (contactMap.get(conversation.created_by)||{display_name:"Customer"});
+        ? {display_name:business.name||"Business",avatar_url:business.logo_url,is_business:true}
+        : (contactMap.get(conversation.created_by)||{display_name:"Account"});
     });
-    conversationCache=new Map(rows.map(item=>[item.id,item]));area.replaceChildren();
+    conversationCache=new Map(rows.map(item=>[item.id,item]));
     const ids=rows.map(item=>item.id);
-    const messages=await get("messages",{select:"id,conversation_id,body,created_at",conversation_id:"in.("+ids.join(",")+")",order:"created_at.desc",limit:1200});
+    const messages=await get("messages",{select:"id,conversation_id,body,created_at",conversation_id:"in.("+ids.join(",")+")",order:"created_at.desc",limit:1500});
     const latest=new Map();messages.forEach(message=>{if(!latest.has(message.conversation_id))latest.set(message.conversation_id,message);});
-    rows.forEach(conversation=>{
-      const person=conversation.contactPerson,message=latest.get(conversation.id),row=document.createElement("div");
-      row.className="ta-chat-row";
-      const link=document.createElement("a");link.className="ta-chat-open";link.href="Chat.dc.html?conversation="+conversation.id;
-      link.innerHTML=avatarHtml(person,52)+
-        "<span class='ta-chat-copy'><strong>"+esc(person.display_name||"Business chat")+"</strong><small>"+esc(message?.body||conversation.subject||"Start a conversation")+"</small></span>"+
-        "<small class='ta-muted' style='flex:none'>"+esc(stamp(message?.created_at||conversation.updated_at))+"</small>";
-      const more=document.createElement("button");more.className="ta-chat-more";more.type="button";more.setAttribute("aria-label","Chat options");more.dataset.chatOptions=conversation.id;more.textContent="⋮";
-      row.append(link,more);area.appendChild(row);
-    });
+    chatEntries=rows.map(conversation=>({conversation,person:conversation.contactPerson,message:latest.get(conversation.id)}))
+      .sort((a,b)=>new Date(b.message?.created_at||b.conversation.updated_at)-new Date(a.message?.created_at||a.conversation.updated_at));
+    renderChatEntries(area);
   }
   async function startChat(){
     if(!requireUser())return;await loadDirectory();
@@ -406,7 +455,7 @@
         activeConversation=(await get("conversations",{select:"id,business_id,created_by,updated_at,businesses(id,name,owner_id,logo_url)",id:"eq."+conversationId,limit:1}))[0];
         if(!activeConversation){area.replaceChildren(empty("Conversation unavailable."));return;}
         activeConversation.contactPerson=activeConversation.created_by===user.id
-          ? {display_name:activeConversation.businesses?.name||"Business",avatar_url:activeConversation.businesses?.logo_url}
+          ? {display_name:activeConversation.businesses?.name||"Business",avatar_url:activeConversation.businesses?.logo_url,is_business:true}
           : ((await get("profiles",{select:"id,display_name,avatar_url",id:"eq."+activeConversation.created_by,limit:1}))[0]||{display_name:"Customer"});
         const header=Array.from(root.children).find(node=>node.tagName==="DIV"&&(node.querySelector("button[aria-label='Video call']")||node.querySelector("button[aria-label='Call']")));
         if(header){
@@ -554,11 +603,26 @@
     };
   }
   async function loadGroups(){
-    const area=scroll();if(!area||!user)return;const [groups,members]=await Promise.all([get("business_groups",{select:"id,name,description,created_by,is_private",order:"created_at.desc"}),get("group_members",{select:"group_id",user_id:"eq."+user.id})]);
-    const joined=new Set(members.map(x=>x.group_id)),headings=Array.from(area.querySelectorAll("h2")),mine=headings.find(x=>x.textContent.toUpperCase().includes("YOUR GROUPS")),join=headings.find(x=>x.textContent.toUpperCase().includes("COMMUNITIES")),own=[],publicGroups=[];
-    groups.forEach(group=>{const member=joined.has(group.id)||group.created_by===user.id,html="<div class='ta-card'><span style='flex:1'><b>"+esc(group.name)+"</b><small class='ta-muted' style='display:block'>"+esc(group.description||"Business community")+"</small></span>"+(member?"<small>Joined</small>":"<button class='ta-action' data-action='join' data-id='"+group.id+"'>Join</button>")+"</div>";(member?own:publicGroups).push(html);});
+    const area=scroll();if(!area||!user)return;
+    const [groups,members]=await Promise.all([
+      get("business_groups",{select:"id,name,description,avatar_url,created_by,is_private,created_at",order:"created_at.desc"}),
+      get("group_members",{select:"group_id",user_id:"eq."+user.id})
+    ]);
+    const creatorIds=[...new Set(groups.map(group=>group.created_by))];
+    const creators=creatorIds.length?await get("profiles",{select:"id,display_name,avatar_url",id:"in.("+creatorIds.join(",")+")"}):[];
+    const people=new Map(creators.map(person=>[person.id,person]));
+    const joined=new Set(members.map(x=>x.group_id)),headings=Array.from(area.querySelectorAll("h2")),
+      mine=headings.find(x=>x.textContent.toUpperCase().includes("YOUR GROUPS")),
+      join=headings.find(x=>x.textContent.toUpperCase().includes("COMMUNITIES")),own=[],publicGroups=[];
+    groups.forEach(group=>{
+      const member=joined.has(group.id)||group.created_by===user.id,creator=people.get(group.created_by)||{display_name:"Member"};
+      const html="<div class='ta-card'>"+avatarHtml({...group,is_group:true},46)+
+        "<span style='flex:1;min-width:0'><b style='display:block'>"+esc(group.name)+"</b><small class='ta-muted' style='display:block'>"+esc(group.description||"")+"</small><small class='ta-muted' style='display:block'>Created by "+esc(creator.display_name||"Member")+"</small></span>"+
+        (member?"<small>Joined</small>":"<button class='ta-action' data-action='join' data-id='"+group.id+"'>Join</button>")+"</div>";
+      (member?own:publicGroups).push(html);
+    });
     if(mine){let node=mine.nextElementSibling;while(node&&node!==join){const next=node.nextElementSibling;node.remove();node=next;}const wrap=document.createElement("div");wrap.innerHTML=own.join("")||"<div class='ta-empty'>No joined groups yet.</div>";mine.after(wrap);}
-    if(join){let node=join.nextElementSibling;while(node){const next=node.nextElementSibling;node.remove();node=next;}const wrap=document.createElement("div");wrap.innerHTML=publicGroups.join("")||"<div class='ta-empty'>No public groups available yet.</div>";join.after(wrap);}
+    if(join){let node=join.nextElementSibling;while(node){const next=node.nextElementSibling;node.remove();node=next;}const wrap=document.createElement("div");wrap.innerHTML=publicGroups.join("")||"<div class='ta-empty'>No public communities available yet.</div>";join.after(wrap);}
     const pinned=Array.from(area.querySelectorAll("div")).find(x=>x.textContent.includes("PINNED ANNOUNCEMENT"));if(pinned)pinned.remove();
   }
   async function createGroup(){
@@ -643,6 +707,13 @@
       if(node.textContent.trim()==="[CITY, STATE]")node.textContent=[business.city,business.state].filter(Boolean).join(", ");
     });
     const owner=user?.id===business.owner_id;
+    const trustPanel=Array.from(area.querySelectorAll("div")).find(node=>node.textContent.includes("Registered company, verified"));
+    if(trustPanel&&business.verification_status!=="verified")trustPanel.remove();
+    const stats=Array.from(area.querySelectorAll("div")).find(node=>node.textContent.includes("Within an hour")&&node.textContent.includes("[YEAR]"));
+    if(stats)stats.querySelectorAll(":scope > div").forEach(cell=>{
+      if(cell.textContent.includes("Replies")||cell.textContent.includes("Serves"))cell.remove();
+      else if(cell.textContent.includes("[YEAR]")){const value=cell.querySelector("div:last-child");if(value)value.textContent=new Date(business.created_at).getFullYear();}
+    });
     const oldTools=area.querySelector("#ta-business-tools");oldTools?.remove();
     const tools=document.createElement("div");tools.id="ta-business-tools";tools.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0";
     if(owner)tools.innerHTML="<button class='ta-action' data-business-photo='1'>Change business DP</button><button class='ta-secondary' data-business-edit='1'>Edit profile</button>";
@@ -665,6 +736,8 @@
       const people=userIds.length?await get("profiles",{select:"id,display_name,avatar_url",id:"in.("+userIds.join(",")+")"}):[];
       const map=new Map(people.map(person=>[person.id,person]));
       const average=reviews.length?(reviews.reduce((sum,item)=>sum+item.rating,0)/reviews.length).toFixed(1):"—";
+      const ratingPlaceholder=Array.from(area.querySelectorAll("*")).find(node=>!node.children.length&&node.textContent.includes("[RATING] from customers"));
+      if(ratingPlaceholder)ratingPlaceholder.textContent=reviews.length?average+" from "+reviews.length+" customer reviews":"No reviews yet";
       const summary=document.createElement("div");summary.style.cssText="display:flex;align-items:center;gap:8px;padding:10px 0 4px";
       summary.innerHTML="<b style='font-size:24px'>"+average+"</b><span class='ta-stars'>★★★★★</span><small class='ta-muted'>"+reviews.length+" review"+(reviews.length===1?"":"s")+"</small>";
       reviewsHeading.after(summary);
