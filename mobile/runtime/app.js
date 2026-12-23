@@ -113,10 +113,34 @@
     const input=area.querySelector("input[placeholder*='Search businesses']");if(input&&!input._taBound){input._taBound=true;input.oninput=()=>{searchTerm=input.value.trim().toLowerCase();loadDiscover().catch(error=>toast(error.message));};}
   }
   async function loadChats(){
-    const area=scroll();if(!area||!user)return;
-    const rows=await get("conversations",{select:"id,business_id,subject,updated_at,businesses(id,name,owner_id)",or:"(created_by.eq."+user.id+",businesses.owner_id.eq."+user.id+")",order:"updated_at.desc",limit:80});
-    area.replaceChildren();if(!rows.length){area.appendChild(empty("Your chats will appear here when you contact a published business.","Find businesses","discover"));return;}
-    for(const conversation of rows){const messages=await get("messages",{select:"body,created_at",conversation_id:"eq."+conversation.id,order:"created_at.desc",limit:1});const business=conversation.businesses||{},row=document.createElement("a");row.href="Chat.dc.html?conversation="+conversation.id;row.className="ta-card";row.innerHTML=logo(business,50)+"<span style='flex:1'><b>"+esc(business.name||"Business chat")+"</b><small class='ta-muted' style='display:block'>"+esc(messages[0]?.body||conversation.subject||"Start a conversation")+"</small></span><small class='ta-muted'>"+esc(stamp(messages[0]?.created_at||conversation.updated_at))+"</small>";area.appendChild(row);}
+    const area=scroll();if(!area)return;
+    if(!user){area.replaceChildren(empty("Sign in to access your chats.","Sign in","signin"));return;}
+    // Avoid a PostgREST OR across an embedded relation. Fetch customer and
+    // business-owner conversations separately, then merge by conversation ID.
+    const ownedBusinesses=await get("businesses",{select:"id",owner_id:"eq."+user.id});
+    const customerConversations=await get("conversations",{
+      select:"id,business_id,subject,updated_at,businesses(id,name,owner_id)",
+      created_by:"eq."+user.id,order:"updated_at.desc",limit:80
+    });
+    const ownerConversations=ownedBusinesses.length
+      ? await get("conversations",{
+          select:"id,business_id,subject,updated_at,businesses(id,name,owner_id)",
+          business_id:"in.("+ownedBusinesses.map(item=>item.id).join(",")+")",
+          order:"updated_at.desc",limit:80
+        })
+      : [];
+    const unique=new Map();
+    [...customerConversations,...ownerConversations].forEach(item=>unique.set(item.id,item));
+    const rows=[...unique.values()].sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,80);
+    area.replaceChildren();
+    if(!rows.length){area.appendChild(empty("Your chats will appear here when you contact a published business.","Find businesses","discover"));return;}
+    for(const conversation of rows){
+      const messages=await get("messages",{select:"body,created_at",conversation_id:"eq."+conversation.id,order:"created_at.desc",limit:1});
+      const business=conversation.businesses||{},row=document.createElement("a");
+      row.href="Chat.dc.html?conversation="+conversation.id;row.className="ta-card";
+      row.innerHTML=logo(business,50)+"<span style='flex:1'><b>"+esc(business.name||"Business chat")+"</b><small class='ta-muted' style='display:block'>"+esc(messages[0]?.body||conversation.subject||"Start a conversation")+"</small></span><small class='ta-muted'>"+esc(stamp(messages[0]?.created_at||conversation.updated_at))+"</small>";
+      area.appendChild(row);
+    }
   }
   async function startChat(){
     if(!requireUser())return;await loadDirectory();if(!businesses.length){toast("No published businesses to contact yet.");return;}
@@ -144,11 +168,28 @@
   async function createGroup(){
     if(!requireUser())return;modal("Create a group","Start a community for business owners and customers.",[{name:"name",label:"Group name",required:true},{name:"description",label:"Description",type:"textarea"},{name:"is_private",label:"Visibility",type:"select",options:[{value:"false",label:"Public"},{value:"true",label:"Private"}]}],async values=>{await insert("business_groups",{created_by:user.id,name:values.name,description:values.description||null,is_private:values.is_private==="true"});await loadGroups();toast("Group created.");});
   }
+  function updateOrderSummary(rows){
+    const counts={
+      "New":rows.filter(order=>order.status==="placed").length,
+      "In progress":rows.filter(order=>["accepted","in_progress"].includes(order.status)).length,
+      "Completed":rows.filter(order=>order.status==="completed").length
+    };
+    const labels=Array.from(root.querySelectorAll("div")).filter(node=>node.children.length===0&&Object.prototype.hasOwnProperty.call(counts,node.textContent.trim()));
+    labels.forEach(label=>{const value=label.nextElementSibling;if(value)value.textContent=String(counts[label.textContent.trim()]);});
+  }
   async function loadOrders(){
-    const area=scroll();if(!area||!user)return;const rows=await get("orders",{select:"id,status,total_amount,customer_note,created_at,businesses(name)",order:"created_at.desc"});
-    const filtered=rows.filter(o=>filter==="All"||(filter==="New"&&o.status==="placed")||(filter==="In progress"&&["accepted","in_progress"].includes(o.status))||(filter==="Completed"&&o.status==="completed"));
-    area.replaceChildren();if(!filtered.length){area.appendChild(empty("No orders yet. Real customer orders will appear here."));return;}
-    filtered.forEach(order=>{const card=document.createElement("div");card.className="ta-card";card.style.display="block";card.innerHTML="<b>"+esc(order.businesses?.name||"Business order")+"</b><p style='font-size:13px'>"+esc(order.customer_note||"Order details")+"</p><b>₹"+Number(order.total_amount||0).toLocaleString("en-IN")+"</b><small class='ta-muted' style='display:block'>"+esc(order.status)+" · "+new Date(order.created_at).toLocaleDateString()+"</small>";area.appendChild(card);});
+    const area=scroll();if(!area)return;
+    if(!user){updateOrderSummary([]);area.replaceChildren(empty("Sign in to view your orders.","Sign in","signin"));return;}
+    const rows=await get("orders",{select:"id,status,total_amount,customer_note,created_at,businesses(name)",order:"created_at.desc"});
+    updateOrderSummary(rows);
+    const filtered=rows.filter(order=>filter==="All"||(filter==="New"&&order.status==="placed")||(filter==="In progress"&&["accepted","in_progress"].includes(order.status))||(filter==="Completed"&&order.status==="completed"));
+    area.replaceChildren();
+    if(!filtered.length){area.appendChild(empty("No orders yet. Real customer orders will appear here."));return;}
+    filtered.forEach(order=>{
+      const card=document.createElement("div");card.className="ta-card";card.style.display="block";
+      card.innerHTML="<b>"+esc(order.businesses?.name||"Business order")+"</b><p style='font-size:13px'>"+esc(order.customer_note||"Order details")+"</p><b>₹"+Number(order.total_amount||0).toLocaleString("en-IN")+"</b><small class='ta-muted' style='display:block'>"+esc(order.status)+" · "+new Date(order.created_at).toLocaleDateString()+"</small>";
+      area.appendChild(card);
+    });
   }
   async function createBusiness(){
     if(!requireUser())return;categories=await get("categories",{select:"id,name",is_active:"eq.true"});
@@ -183,10 +224,13 @@
   async function boot(){
     await checkSession();
     if(page==="Discover.dc.html")await loadDiscover();
-    if(page==="Main.dc.html"){if(user)await loadChats();else scroll()?.appendChild(empty("Sign in to access your chats.","Sign in","signin"));}
+    if(page==="Main.dc.html")await loadChats();
     if(page==="Chat.dc.html")await loadChat();
-    if(page==="Groups.dc.html"){if(user)await loadGroups();else scroll()?.appendChild(empty("Sign in to view groups.","Sign in","signin"));}
-    if(page==="Orders.dc.html"){if(user)await loadOrders();else scroll()?.appendChild(empty("Sign in to view orders.","Sign in","signin"));}
+    if(page==="Groups.dc.html"){
+      if(user)await loadGroups();
+      else {const area=scroll();if(area)area.replaceChildren(empty("Sign in to view groups.","Sign in","signin"));}
+    }
+    if(page==="Orders.dc.html")await loadOrders();
     if(page==="Profile.dc.html")await loadProfile();
     if(!user&&page!=="Discover.dc.html")auth("signin");
   }
