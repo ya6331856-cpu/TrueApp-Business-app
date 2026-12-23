@@ -353,17 +353,26 @@
       const other=item.created_by===user.id?item.businesses?.owner_id:item.created_by;
       return !other||!blocked.has(other);
     }).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,80);
+    if(!rows.length){conversationCache=new Map();area.replaceChildren(empty("Your chats will appear here when you contact a business.","Find businesses","discover"));return;}
+    const customerIds=[...new Set(rows.filter(item=>item.created_by!==user.id).map(item=>item.created_by))];
+    const customerProfiles=customerIds.length?await get("profiles",{select:"id,display_name,avatar_url",id:"in.("+customerIds.join(",")+")"}):[];
+    const contactMap=new Map(customerProfiles.map(profile=>[profile.id,profile]));
+    rows.forEach(conversation=>{
+      const business=conversation.businesses||{};
+      conversation.contactPerson=conversation.created_by===user.id
+        ? {display_name:business.name||"Business",avatar_url:business.logo_url}
+        : (contactMap.get(conversation.created_by)||{display_name:"Customer"});
+    });
     conversationCache=new Map(rows.map(item=>[item.id,item]));area.replaceChildren();
-    if(!rows.length){area.appendChild(empty("Your chats will appear here when you contact a business.","Find businesses","discover"));return;}
     const ids=rows.map(item=>item.id);
     const messages=await get("messages",{select:"id,conversation_id,body,created_at",conversation_id:"in.("+ids.join(",")+")",order:"created_at.desc",limit:1200});
     const latest=new Map();messages.forEach(message=>{if(!latest.has(message.conversation_id))latest.set(message.conversation_id,message);});
     rows.forEach(conversation=>{
-      const business=conversation.businesses||{},message=latest.get(conversation.id),row=document.createElement("div");
+      const person=conversation.contactPerson,message=latest.get(conversation.id),row=document.createElement("div");
       row.className="ta-chat-row";
       const link=document.createElement("a");link.className="ta-chat-open";link.href="Chat.dc.html?conversation="+conversation.id;
-      link.innerHTML=avatarHtml({name:business.name,logo_url:business.logo_url},52)+
-        "<span class='ta-chat-copy'><strong>"+esc(business.name||"Business chat")+"</strong><small>"+esc(message?.body||conversation.subject||"Start a conversation")+"</small></span>"+
+      link.innerHTML=avatarHtml(person,52)+
+        "<span class='ta-chat-copy'><strong>"+esc(person.display_name||"Business chat")+"</strong><small>"+esc(message?.body||conversation.subject||"Start a conversation")+"</small></span>"+
         "<small class='ta-muted' style='flex:none'>"+esc(stamp(message?.created_at||conversation.updated_at))+"</small>";
       const more=document.createElement("button");more.className="ta-chat-more";more.type="button";more.setAttribute("aria-label","Chat options");more.dataset.chatOptions=conversation.id;more.textContent="⋮";
       row.append(link,more);area.appendChild(row);
@@ -396,11 +405,14 @@
       if(!activeConversation){
         activeConversation=(await get("conversations",{select:"id,business_id,created_by,updated_at,businesses(id,name,owner_id,logo_url)",id:"eq."+conversationId,limit:1}))[0];
         if(!activeConversation){area.replaceChildren(empty("Conversation unavailable."));return;}
+        activeConversation.contactPerson=activeConversation.created_by===user.id
+          ? {display_name:activeConversation.businesses?.name||"Business",avatar_url:activeConversation.businesses?.logo_url}
+          : ((await get("profiles",{select:"id,display_name,avatar_url",id:"eq."+activeConversation.created_by,limit:1}))[0]||{display_name:"Customer"});
         const header=Array.from(root.children).find(node=>node.tagName==="DIV"&&(node.querySelector("button[aria-label='Video call']")||node.querySelector("button[aria-label='Call']")));
         if(header){
           const profileLink=Array.from(header.querySelectorAll("a")).find(node=>node.getAttribute("href")?.includes("Profile.dc.html"));
-          if(profileLink){profileLink.href="Profile.dc.html?business="+activeConversation.business_id;profileLink.innerHTML=avatarHtml({name:activeConversation.businesses?.name,logo_url:activeConversation.businesses?.logo_url},44)+
-            "<span style='min-width:0'><b style='display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+esc(activeConversation.businesses?.name||"Business chat")+"</b><small style='color:#777067;font-size:11px'>Business profile</small></span>";}
+          if(profileLink){profileLink.href="Profile.dc.html?business="+activeConversation.business_id;profileLink.innerHTML=avatarHtml(activeConversation.contactPerson,44)+
+            "<span style='min-width:0'><b style='display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+esc(activeConversation.contactPerson.display_name||"Business chat")+"</b><small style='color:#777067;font-size:11px'>"+(activeConversation.created_by===user.id?"Business profile":"Contact")+"</small></span>";}
           header.querySelectorAll("button[aria-label='Video call'],button[aria-label='Call']").forEach(button=>button.remove());
           const more=document.createElement("button");more.type="button";more.setAttribute("aria-label","Chat options");more.dataset.chatHeaderOptions="1";
           more.style.cssText="width:38px;height:38px;border:0;border-radius:50%;background:#f4f1ec;font-size:22px;color:#171717";more.textContent="⋮";header.appendChild(more);
@@ -468,7 +480,7 @@
     const otherUserId=conversation.created_by===user.id?conversation.businesses?.owner_id:conversation.created_by;
     const ownBlock=otherUserId?(await get("user_blocks",{select:"blocked_user_id",blocker_id:"eq."+user.id,blocked_user_id:"eq."+otherUserId,limit:1})).length>0:false;
     const overlay=document.createElement("div");overlay.className="ta-sheet";
-    overlay.innerHTML="<div class='ta-sheet-panel'><b style='font-size:18px'>"+esc(conversation.businesses?.name||"Chat options")+"</b>"+
+    overlay.innerHTML="<div class='ta-sheet-panel'><b style='font-size:18px'>"+esc(conversation.contactPerson?.display_name||conversation.businesses?.name||"Chat options")+"</b>"+
       "<button class='ta-sheet-action' data-chat-do='profile'>View business profile</button>"+
       (otherUserId&&otherUserId!==user.id?"<button class='ta-sheet-action' data-chat-do='block'>"+(ownBlock?"Unblock contact":"Block contact")+"</button>":"")+
       "<button class='ta-sheet-action' data-chat-do='delete' style='color:#b42318'>Delete chat for me</button>"+
@@ -623,6 +635,8 @@
     const rows=businessId?await get("businesses",{select:"*",id:"eq."+businessId,limit:1}):user?await get("businesses",{select:"*",owner_id:"eq."+user.id,limit:1}):[];
     const business=rows[0];activeBusiness=business||null;
     if(!business){area.replaceChildren(empty("No business profile found for this account.",user?"Create business profile":"Sign in",user?"create-business":"signin"));return;}
+    const logoSvg=area.querySelector("svg[aria-label='SSRAY Global logo']");
+    if(logoSvg){const holder=logoSvg.parentElement;holder.innerHTML=avatarHtml(business,80);holder.style.borderRadius="26px";holder.style.overflow="hidden";}
     Array.from(area.querySelectorAll("*")).filter(x=>!x.children.length).forEach(node=>{
       if(node.textContent.trim()==="SSRAY Global Private Limited")node.textContent=business.name;
       if(node.textContent.trim()==="Facility management, manpower and IT services")node.textContent=business.tagline||business.description||"Business services";
@@ -683,6 +697,7 @@
       const chatOptions=event.target.closest("[data-chat-options]");
       if(chatOptions){openChatActions(conversationCache.get(chatOptions.dataset.chatOptions)).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-chat-header-options]")){openChatActions(activeConversation).catch(error=>toast(error.message));return;}
+      if(event.target.closest("button[aria-label='Edit profile']")){if(activeBusiness)editBusiness(activeBusiness).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-business-photo]")){if(activeBusiness)changeBusinessLogo(activeBusiness).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-business-edit]")){if(activeBusiness)editBusiness(activeBusiness).catch(error=>toast(error.message));return;}
       if(event.target.closest("[data-rate-business]")){if(activeBusiness)rateBusiness(activeBusiness).catch(error=>toast(error.message));return;}
